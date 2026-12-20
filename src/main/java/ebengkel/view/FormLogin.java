@@ -1,5 +1,7 @@
 package ebengkel.view;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -17,44 +19,47 @@ import javax.swing.border.EmptyBorder;
 import ebengkel.dao.PetugasDao;
 import ebengkel.model.Petugas;
 
-/** Form login. Tidak berisi SQL: autentikasi didelegasikan ke PetugasDao. */
+/** Form login (sketsa 1). Tidak berisi SQL: autentikasi didelegasikan ke PetugasDao. */
 public class FormLogin extends JFrame {
     private final PetugasDao dao = new PetugasDao();
-    private final JTextField txtUsername = new JTextField(18);
-    private final JPasswordField txtPassword = new JPasswordField(18);
+    private final JTextField txtUsername = new JTextField(22);
+    private final JPasswordField txtPassword = new JPasswordField(22);
 
     public FormLogin() {
         super("E-Bengkel - Login");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         JPanel p = new JPanel(new GridBagLayout());
-        p.setBorder(new EmptyBorder(24, 32, 24, 32));
+        p.setBackground(Color.WHITE);
+        p.setBorder(new EmptyBorder(30, 50, 30, 50));
         GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(6, 6, 6, 6);
         g.gridx = 0;
-        g.gridwidth = 2;
-        JLabel judul = new JLabel("E-BENGKEL", JLabel.CENTER);
-        judul.setFont(judul.getFont().deriveFont(java.awt.Font.BOLD, 24f));
-        p.add(judul, g);
-        g.gridy = 1;
-        p.add(new JLabel("Sistem Informasi Servis Motor", JLabel.CENTER), g);
+        g.weightx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.insets = new Insets(2, 0, 2, 0);
 
-        g.gridwidth = 1;
-        g.gridy = 2;
-        p.add(new JLabel("Username"), g);
-        g.gridx = 1;
+        JLabel judul = new JLabel("E-BENGKEL", JLabel.CENTER);
+        judul.setFont(judul.getFont().deriveFont(Font.BOLD, 32f));
+        judul.setForeground(Tema.BIRU);
+        p.add(judul, g);
+        JLabel sub = Tema.teksAbu("Sistem Informasi Servis Motor", 12f);
+        sub.setHorizontalAlignment(JLabel.CENTER);
+        g.insets = new Insets(2, 0, 22, 0);
+        p.add(sub, g);
+
+        g.insets = new Insets(2, 0, 2, 0);
+        p.add(Tema.label("Username"), g);
+        g.insets = new Insets(0, 0, 10, 0);
+        txtUsername.setPreferredSize(new java.awt.Dimension(260, 28));
         p.add(txtUsername, g);
-        g.gridx = 0;
-        g.gridy = 3;
-        p.add(new JLabel("Password"), g);
-        g.gridx = 1;
+        g.insets = new Insets(2, 0, 2, 0);
+        p.add(Tema.label("Password"), g);
+        g.insets = new Insets(0, 0, 18, 0);
+        txtPassword.setPreferredSize(new java.awt.Dimension(260, 28));
         p.add(txtPassword, g);
 
-        JButton btnLogin = new JButton("Login");
-        g.gridx = 0;
-        g.gridy = 4;
-        g.gridwidth = 2;
-        g.fill = GridBagConstraints.HORIZONTAL;
+        JButton btnLogin = Tema.utama("Login");
+        g.insets = new Insets(0, 0, 0, 0);
         p.add(btnLogin, g);
 
         btnLogin.addActionListener(e -> login());

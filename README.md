@@ -10,23 +10,25 @@ Java 17, MySQL/MariaDB (XAMPP) lewat JDBC, GUI Swing (mulai Hari 2).
    Hasilnya: database `db_ebengkel` berisi 5 tabel InnoDB beserta data contoh.
 3. Sesuaikan user/password MySQL di `db.properties` bila root Anda memakai password.
 4. Buka folder `EBengkel` di VS Code (butuh *Extension Pack for Java*), tunggu "Java: Ready".
-5. Run `src/main/java/ebengkel/Main.java` (demo model di konsol).
+5. Run `src/main/java/ebengkel/App.java` untuk aplikasi (login: `admin` / `admin123`).
+   Run `src/main/java/ebengkel/Main.java` untuk demo model di konsol.
    Self-check model: run `src/test/java/ebengkel/ModelCheck.java`.
    Build Maven: `mvn compile`.
-
 ## Struktur
 
 ```
 src/main/java/ebengkel
   Main.java
   model     Pelanggan, Reguler, Member, ItemServis, Jasa, Sparepart, Petugas, Servis, DetailServis
-  dao       (Hari 2+)
+  App.java  titik masuk GUI (login -> menu -> data pelanggan)
+  dao       Dao<T>, PelangganDao, ItemServisDao, PetugasDao (ServisDao Hari 4)
   service   (Hari 4)
-  view      (Hari 2+)
-  util      (Hari 2: Koneksi membaca db.properties)
+  view      FormLogin, FormMenu, FormPelanggan, FormItem, Tema
+  util      Koneksi (membaca db.properties)
 sql/ebengkel.sql
 docs/class-diagram.drawio, docs/erd.drawio, docs/pemetaan-class-tabel.md
 ```
+
 
 ## Hubungan antar-class
 

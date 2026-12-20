@@ -1,6 +1,7 @@
 package ebengkel.view;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -11,14 +12,16 @@ import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 import ebengkel.dao.PelangganDao;
@@ -26,14 +29,13 @@ import ebengkel.model.Member;
 import ebengkel.model.Pelanggan;
 import ebengkel.model.Reguler;
 
-/** CRUD master Pelanggan. Tidak ada SQL di sini: semuanya lewat PelangganDao. */
+/** CRUD master Pelanggan (sketsa 3). Tidak ada SQL di sini: semuanya lewat PelangganDao. */
 public class FormPelanggan extends JFrame {
     private final PelangganDao dao = new PelangganDao();
-    private final JTextField txtNama = new JTextField(20);
-    private final JTextField txtNoHp = new JTextField(20);
+    private final JTextField txtNama = new JTextField(24);
+    private final JTextField txtNoHp = new JTextField(24);
     private final JComboBox<String> cmbJenis = new JComboBox<>(new String[] {"REGULER", "MEMBER"});
-    private final JTextField txtCari = new JTextField(14);
-    private final JComboBox<String> cmbFilter = new JComboBox<>(new String[] {"SEMUA", "REGULER", "MEMBER"});
+    private final JTextField txtCari = Tema.kolomHint(24, "ketik nama / no. HP");
     private final DefaultTableModel model = new DefaultTableModel(new String[] {"ID", "Nama", "No. HP", "Jenis"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
@@ -52,31 +54,21 @@ public class FormPelanggan extends JFrame {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(new EmptyBorder(10, 10, 0, 10));
+        form.setBackground(Color.WHITE);
+        form.setBorder(new EmptyBorder(16, 20, 4, 20));
         GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(4, 4, 4, 4);
+        g.insets = new Insets(5, 4, 5, 4);
         g.anchor = GridBagConstraints.WEST;
-        g.gridx = 0;
-        g.gridy = 0;
-        form.add(new JLabel("Nama"), g);
-        g.gridx = 1;
-        form.add(txtNama, g);
-        g.gridx = 0;
-        g.gridy = 1;
-        form.add(new JLabel("No. HP"), g);
-        g.gridx = 1;
-        form.add(txtNoHp, g);
-        g.gridx = 0;
-        g.gridy = 2;
-        form.add(new JLabel("Jenis"), g);
-        g.gridx = 1;
-        form.add(cmbJenis, g);
+        baris(form, g, 0, "Nama", txtNama);
+        baris(form, g, 1, "No. HP", txtNoHp);
+        baris(form, g, 2, "Jenis", cmbJenis);
 
-        JButton btnSimpan = new JButton("Simpan");
-        JButton btnUbah = new JButton("Ubah");
-        JButton btnHapus = new JButton("Hapus");
-        JButton btnBersih = new JButton("Bersihkan");
-        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnSimpan = Tema.utama("Simpan");
+        JButton btnUbah = Tema.biasa("Ubah");
+        JButton btnHapus = Tema.bahaya("Hapus");
+        JButton btnBersih = Tema.biasa("Bersihkan");
+        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        tombol.setOpaque(false);
         tombol.add(btnSimpan);
         tombol.add(btnUbah);
         tombol.add(btnHapus);
@@ -84,18 +76,19 @@ public class FormPelanggan extends JFrame {
         g.gridx = 0;
         g.gridy = 3;
         g.gridwidth = 2;
+        g.insets = new Insets(10, 0, 10, 0);
         form.add(tombol, g);
+        g.gridwidth = 1;
+        g.insets = new Insets(5, 4, 5, 4);
+        baris(form, g, 4, "Cari", txtCari);
 
-        JButton btnCari = new JButton("Cari");
-        JPanel cari = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        cari.add(new JLabel("Cari"));
-        cari.add(txtCari);
-        cari.add(cmbFilter);
-        cari.add(btnCari);
-        g.gridy = 4;
-        form.add(cari, g);
-
+        Tema.tabel(tblPelanggan);
+        tblPelanggan.setFillsViewportHeight(true); // area kosong di bawah baris ikut putih
         tblPelanggan.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblPelanggan.getColumnModel().getColumn(0).setPreferredWidth(50);
+        tblPelanggan.getColumnModel().getColumn(1).setPreferredWidth(200);
+        tblPelanggan.getColumnModel().getColumn(2).setPreferredWidth(150);
+        tblPelanggan.getColumnModel().getColumn(3).setPreferredWidth(90);
         tblPelanggan.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 isiFormDariBaris();
@@ -106,16 +99,48 @@ public class FormPelanggan extends JFrame {
         btnUbah.addActionListener(e -> aksi(this::ubah));
         btnHapus.addActionListener(e -> aksi(this::hapus));
         btnBersih.addActionListener(e -> bersihkan());
-        btnCari.addActionListener(e -> aksi(this::muatTabel));
-        txtCari.addActionListener(e -> aksi(this::muatTabel));
-        cmbFilter.addActionListener(e -> aksi(this::muatTabel));
+
+        // Cari otomatis saat mengetik, ditunda 300 ms agar tidak query tiap huruf
+        Timer tunda = new Timer(300, e -> aksi(this::muatTabel));
+        tunda.setRepeats(false);
+        txtCari.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                tunda.restart();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                tunda.restart();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                tunda.restart();
+            }
+        });
+
+        JPanel tengah = new JPanel(new BorderLayout());
+        tengah.setBackground(Color.WHITE);
+        tengah.setBorder(new EmptyBorder(8, 20, 20, 20));
+        tengah.add(new JScrollPane(tblPelanggan), BorderLayout.CENTER);
 
         setLayout(new BorderLayout());
         add(form, BorderLayout.NORTH);
-        add(new JScrollPane(tblPelanggan), BorderLayout.CENTER);
-        setSize(560, 520);
+        add(tengah, BorderLayout.CENTER);
+        setSize(560, 540);
         setLocationRelativeTo(null);
         aksi(this::muatTabel);
+    }
+
+    private static void baris(JPanel form, GridBagConstraints g, int y, String label, java.awt.Component isi) {
+        g.gridx = 0;
+        g.gridy = y;
+        g.weightx = 0;
+        form.add(Tema.label(label), g);
+        g.gridx = 1;
+        g.weightx = 1;
+        form.add(isi, g);
     }
 
     private void simpan() throws SQLException {
@@ -150,9 +175,7 @@ public class FormPelanggan extends JFrame {
     }
 
     private void muatTabel() throws SQLException {
-        String kata = txtCari.getText().trim();
-        String filter = (String) cmbFilter.getSelectedItem();
-        List<Pelanggan> data = "SEMUA".equals(filter) ? dao.cari(kata) : dao.cari(kata, filter);
+        List<Pelanggan> data = dao.cari(txtCari.getText().trim());
         model.setRowCount(0);
         for (Pelanggan p : data) {
             model.addRow(new Object[] {p.getIdPelanggan(), p.getNama(), p.getNoHp() == null ? "" : p.getNoHp(),
