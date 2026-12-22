@@ -1,7 +1,6 @@
 package ebengkel.view;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -15,15 +14,12 @@ import java.util.Locale;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.Timer;
-import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
@@ -34,7 +30,7 @@ import ebengkel.model.Jasa;
 import ebengkel.model.Sparepart;
 
 /** CRUD master Item Servis (sketsa 4). Tidak ada SQL di sini: semuanya lewat ItemServisDao. */
-public class FormItem extends JFrame {
+public class FormItem extends JPanel {
     private static final int MAKS_KODE = 10; // sesuai item_servis.kode VARCHAR(10)
 
     private final ItemServisDao dao = new ItemServisDao();
@@ -61,13 +57,10 @@ public class FormItem extends JFrame {
     }
 
     public FormItem() {
-        super("Data Item Servis");
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         rupiah.setMaximumFractionDigits(2);
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBackground(Color.WHITE);
-        form.setBorder(new EmptyBorder(16, 20, 4, 20));
+        Tema.kartu(form, 16, 20, 12, 20);
         GridBagConstraints g = new GridBagConstraints();
         g.insets = new Insets(5, 4, 5, 4);
         g.anchor = GridBagConstraints.WEST;
@@ -97,7 +90,6 @@ public class FormItem extends JFrame {
         Tema.baris(form, g, 6, "Cari", txtCari);
 
         Tema.tabel(tblItem);
-        tblItem.setFillsViewportHeight(true);
         tblItem.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblItem.getColumnModel().getColumn(0).setPreferredWidth(80);
         tblItem.getColumnModel().getColumn(1).setPreferredWidth(200);
@@ -137,16 +129,14 @@ public class FormItem extends JFrame {
         });
 
         JPanel tengah = new JPanel(new BorderLayout());
-        tengah.setBackground(Color.WHITE);
-        tengah.setBorder(new EmptyBorder(8, 20, 20, 20));
-        tengah.add(new JScrollPane(tblItem), BorderLayout.CENTER);
+        Tema.kartu(tengah, 12, 12, 12, 12);
+        tengah.add(Tema.gulir(tblItem), BorderLayout.CENTER);
 
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 16));
+        setOpaque(false);
         add(form, BorderLayout.NORTH);
         add(tengah, BorderLayout.CENTER);
         aturStok();
-        setSize(640, 620);
-        setLocationRelativeTo(null);
         aksi(this::muatTabel);
     }
 

@@ -1,7 +1,6 @@
 package ebengkel.view;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -11,15 +10,12 @@ import java.util.List;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.Timer;
-import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
@@ -30,7 +26,7 @@ import ebengkel.model.Pelanggan;
 import ebengkel.model.Reguler;
 
 /** CRUD master Pelanggan (sketsa 3). Tidak ada SQL di sini: semuanya lewat PelangganDao. */
-public class FormPelanggan extends JFrame {
+public class FormPelanggan extends JPanel {
     private final PelangganDao dao = new PelangganDao();
     private final JTextField txtNama = new JTextField(24);
     private final JTextField txtNoHp = new JTextField(24);
@@ -50,12 +46,9 @@ public class FormPelanggan extends JFrame {
     }
 
     public FormPelanggan() {
-        super("Data Pelanggan");
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBackground(Color.WHITE);
-        form.setBorder(new EmptyBorder(16, 20, 4, 20));
+        Tema.kartu(form, 16, 20, 12, 20);
         GridBagConstraints g = new GridBagConstraints();
         g.insets = new Insets(5, 4, 5, 4);
         g.anchor = GridBagConstraints.WEST;
@@ -83,7 +76,6 @@ public class FormPelanggan extends JFrame {
         baris(form, g, 4, "Cari", txtCari);
 
         Tema.tabel(tblPelanggan);
-        tblPelanggan.setFillsViewportHeight(true); // area kosong di bawah baris ikut putih
         tblPelanggan.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblPelanggan.getColumnModel().getColumn(0).setPreferredWidth(50);
         tblPelanggan.getColumnModel().getColumn(1).setPreferredWidth(200);
@@ -121,15 +113,13 @@ public class FormPelanggan extends JFrame {
         });
 
         JPanel tengah = new JPanel(new BorderLayout());
-        tengah.setBackground(Color.WHITE);
-        tengah.setBorder(new EmptyBorder(8, 20, 20, 20));
-        tengah.add(new JScrollPane(tblPelanggan), BorderLayout.CENTER);
+        Tema.kartu(tengah, 12, 12, 12, 12);
+        tengah.add(Tema.gulir(tblPelanggan), BorderLayout.CENTER);
 
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 16));
+        setOpaque(false);
         add(form, BorderLayout.NORTH);
         add(tengah, BorderLayout.CENTER);
-        setSize(560, 540);
-        setLocationRelativeTo(null);
         aksi(this::muatTabel);
     }
 
