@@ -10,7 +10,13 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 import ebengkel.model.DetailServis;
+import ebengkel.model.ItemServis;
+import ebengkel.model.Jasa;
+import ebengkel.model.Member;
+import ebengkel.model.Pelanggan;
+import ebengkel.model.Reguler;
 import ebengkel.model.Servis;
+import ebengkel.model.Sparepart;
 import ebengkel.util.Koneksi;
 
 /**
@@ -98,6 +104,48 @@ public class ServisDao {
             ps.setInt(3, d.getJumlah());
             if (ps.executeUpdate() == 0) {
                 throw new IllegalArgumentException("Stok " + d.getItem().getNama() + " tidak cukup.");
+            }
+        }
+    }
+
+    /**
+     * Memuat satu servis lengkap (header, pelanggan, detail) untuk bukti servis; null bila tidak ada.
+     * Harga item diisi dari harga_satuan saat transaksi, bukan harga item sekarang.
+     */
+    public Servis cari(String noServis) throws SQLException {
+        String sql = "SELECT s.no_servis, s.tanggal, s.no_polisi, s.keluhan, s.status, "
+                + "p.id_pelanggan, p.nama, p.jenis, i.id_item, i.kode, i.nama AS nama_item, i.jenis AS jenis_item, "
+                + "d.jumlah, d.harga_satuan "
+                + "FROM servis s "
+                + "JOIN pelanggan p ON s.id_pelanggan = p.id_pelanggan "
+                + "JOIN detail_servis d ON d.id_servis = s.id_servis "
+                + "JOIN item_servis i ON d.id_item = i.id_item "
+                + "WHERE s.no_servis = ? ORDER BY d.id_detail";
+        try (Connection c = Koneksi.getKoneksi(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, noServis);
+            try (ResultSet rs = ps.executeQuery()) {
+                Servis s = null;
+                while (rs.next()) {
+                    if (s == null) {
+                        s = new Servis();
+                        s.setNoServis(rs.getString("no_servis"));
+                        s.setTanggal(rs.getDate("tanggal").toLocalDate());
+                        s.setNoPolisi(rs.getString("no_polisi"));
+                        s.setKeluhan(rs.getString("keluhan"));
+                        s.setStatus(rs.getString("status"));
+                        int id = rs.getInt("id_pelanggan");
+                        Pelanggan pel = "MEMBER".equals(rs.getString("jenis"))
+                                ? new Member(id, rs.getString("nama"), null) : new Reguler(id, rs.getString("nama"), null);
+                        s.setPelanggan(pel);
+                    }
+                    ItemServis item = "SPAREPART".equals(rs.getString("jenis_item"))
+                            ? new Sparepart(rs.getInt("id_item"), rs.getString("kode"), rs.getString("nama_item"),
+                                    rs.getBigDecimal("harga_satuan"), 0)
+                            : new Jasa(rs.getInt("id_item"), rs.getString("kode"), rs.getString("nama_item"),
+                                    rs.getBigDecimal("harga_satuan"));
+                    s.tambahItem(item, rs.getInt("jumlah"));
+                }
+                return s;
             }
         }
     }

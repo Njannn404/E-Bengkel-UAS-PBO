@@ -23,21 +23,27 @@ public class ServisService {
         return servis.getNoServis();
     }
 
-    // Stok diperiksa terhadap data terkini di database, bukan stok lama yang tertinggal di combo box.
-    // Aturannya ada di model: Sparepart.kurangiStok() menolak jumlah melebihi stok, Jasa tidak melakukan apa pun.
-    // Pengaman terakhir tetap UPDATE ... stok >= ? di ServisDao untuk transaksi yang berjalan bersamaan.
+    /**
+     * Periksa stok terkini di database untuk satu item; Jasa selalu lolos.
+     * Dipanggil saat item ditambahkan (umpan balik cepat) dan lagi saat servis disimpan.
+     * Aturannya ada di model: Sparepart.kurangiStok() menolak jumlah melebihi stok.
+     * Pengaman terakhir tetap UPDATE ... stok >= ? di ServisDao untuk transaksi yang berjalan bersamaan.
+     */
+    public void periksaStok(ItemServis dipilih, int jumlah) throws SQLException {
+        if (!dipilih.perluStok()) {
+            return;
+        }
+        ItemServis terkini = itemDao.cari(dipilih.getKode()).stream()
+                .filter(i -> i.getKode().equals(dipilih.getKode()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Item " + dipilih.getKode() + " sudah tidak ada di database."));
+        terkini.kurangiStok(jumlah); // melempar IllegalArgumentException bila stok kurang
+    }
+
     private void pastikanStokCukup(Servis servis) throws SQLException {
         for (DetailServis d : servis.getDaftarDetail()) {
-            ItemServis dipilih = d.getItem();
-            if (!dipilih.perluStok()) {
-                continue;
-            }
-            ItemServis terkini = itemDao.cari(dipilih.getKode()).stream()
-                    .filter(i -> i.getKode().equals(dipilih.getKode()))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "Item " + dipilih.getKode() + " sudah tidak ada di database."));
-            terkini.kurangiStok(d.getJumlah()); // melempar IllegalArgumentException bila stok kurang
+            periksaStok(d.getItem(), d.getJumlah());
         }
     }
 }

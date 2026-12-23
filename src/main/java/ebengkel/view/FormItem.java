@@ -52,10 +52,6 @@ public class FormItem extends JPanel {
     private final NumberFormat rupiah = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"));
     private int idTerpilih = 0;
 
-    private interface Aksi {
-        void jalankan() throws SQLException;
-    }
-
     public FormItem() {
         rupiah.setMaximumFractionDigits(2);
 
@@ -246,16 +242,7 @@ public class FormItem extends JPanel {
     }
 
     private void aksi(Aksi a) {
-        try {
-            a.jalankan();
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
-        } catch (java.sql.SQLIntegrityConstraintViolationException ex) {
-            JOptionPane.showMessageDialog(this, "Item masih dipakai transaksi servis atau melanggar aturan database.",
-                    "Tidak dapat diproses", JOptionPane.ERROR_MESSAGE);
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Kesalahan database", JOptionPane.ERROR_MESSAGE);
-        }
+        Tema.jalankan(this, a);
     }
 
     private void info(String pesan) {

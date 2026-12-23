@@ -61,10 +61,6 @@ public class FormServis extends JPanel {
     private final JTextField txtBayar = kolomAngka(true);
     private Servis servis;
 
-    private interface Aksi {
-        void jalankan() throws SQLException;
-    }
-
     public FormServis(Petugas petugas) {
         this.petugas = petugas;
         rupiah.setMaximumFractionDigits(2);
@@ -186,11 +182,12 @@ public class FormServis extends JPanel {
         hitungUlang();
     }
 
-    private void tambahItem() {
+    private void tambahItem() throws SQLException {
         ItemServis item = (ItemServis) cmbItem.getSelectedItem();
         if (item == null) {
             throw new IllegalArgumentException("Pilih item terlebih dahulu.");
         }
+        service.periksaStok(item, (Integer) spnJumlah.getValue()); // tolak sekarang, bukan baru saat simpan
         servis.tambahItem(item, (Integer) spnJumlah.getValue()); // menolak item ganda dan jumlah <= 0
         model.setRowCount(0);
         for (DetailServis d : servis.getDaftarDetail()) {
@@ -265,12 +262,6 @@ public class FormServis extends JPanel {
     }
 
     private void aksi(Aksi a) {
-        try {
-            a.jalankan();
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Kesalahan database", JOptionPane.ERROR_MESSAGE);
-        }
+        Tema.jalankan(this, a);
     }
 }

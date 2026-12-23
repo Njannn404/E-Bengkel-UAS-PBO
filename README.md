@@ -12,23 +12,29 @@ Java 17, MySQL/MariaDB (XAMPP) lewat JDBC, GUI Swing (mulai Hari 2).
 4. Buka folder `EBengkel` di VS Code (butuh *Extension Pack for Java*), tunggu "Java: Ready".
 5. Run `src/main/java/ebengkel/App.java` untuk aplikasi (login: `admin` / `admin123`).
    Run `src/main/java/ebengkel/Main.java` untuk demo model di konsol.
-   Self-check model: run `src/test/java/ebengkel/ModelCheck.java`.
+   Self-check: `src/test/java/ebengkel/ModelCheck.java` (model) dan `src/test/java/ebengkel/service/LaporanCheck.java` (laporan, tanpa database; jalankan dengan `java -ea`).
    Build Maven: `mvn compile`.
+
 ## Struktur
 
 ```
 src/main/java/ebengkel
   Main.java
   model     Pelanggan, Reguler, Member, ItemServis, Jasa, Sparepart, Petugas, Servis, DetailServis
-  App.java  titik masuk GUI (login -> menu -> data pelanggan)
-  dao       Dao<T>, PelangganDao, ItemServisDao, PetugasDao (ServisDao Hari 4)
-  service   (Hari 4)
-  view      FormLogin, FormMenu, FormPelanggan, FormItem, Tema
-  util      Koneksi (membaca db.properties)
+  App.java  titik masuk GUI (login -> menu utama dengan dashboard, master, transaksi, laporan)
+  dao       Dao<T>, PelangganDao, ItemServisDao, ServisDao, PetugasDao, LaporanDao
+  service   ServisService, LaporanService, Laporan
+  view      FormLogin, FormMenu, FormPelanggan, FormItem, FormServis, FormLaporan, Tema, Aksi
+  util      Koneksi (membaca db.properties), PdfSederhana (penulis PDF tanpa library)
 sql/ebengkel.sql
 docs/class-diagram.drawio, docs/erd.drawio, docs/pemetaan-class-tabel.md
 ```
 
+## Laporan
+
+Menu **Laporan**: L1 bukti servis (isi nomor servis, misalnya `SRV-20261215-001`) dan L2 rekap per periode
+(tanggal awal dan akhir, format `yyyy-MM-dd`). Hasil tampil di tabel (preview), bisa **Cetak**
+(`JTable.print`) dan **Simpan PDF** (class `PdfSederhana`, tanpa library tambahan).
 
 ## Hubungan antar-class
 

@@ -41,10 +41,6 @@ public class FormPelanggan extends JPanel {
     private final JTable tblPelanggan = new JTable(model);
     private int idTerpilih = 0;
 
-    private interface Aksi {
-        void jalankan() throws SQLException;
-    }
-
     public FormPelanggan() {
 
         JPanel form = new JPanel(new GridBagLayout());
@@ -52,9 +48,9 @@ public class FormPelanggan extends JPanel {
         GridBagConstraints g = new GridBagConstraints();
         g.insets = new Insets(5, 4, 5, 4);
         g.anchor = GridBagConstraints.WEST;
-        baris(form, g, 0, "Nama", txtNama);
-        baris(form, g, 1, "No. HP", txtNoHp);
-        baris(form, g, 2, "Jenis", cmbJenis);
+        Tema.baris(form, g, 0, "Nama", txtNama);
+        Tema.baris(form, g, 1, "No. HP", txtNoHp);
+        Tema.baris(form, g, 2, "Jenis", cmbJenis);
 
         JButton btnSimpan = Tema.utama("Simpan");
         JButton btnUbah = Tema.biasa("Ubah");
@@ -73,7 +69,7 @@ public class FormPelanggan extends JPanel {
         form.add(tombol, g);
         g.gridwidth = 1;
         g.insets = new Insets(5, 4, 5, 4);
-        baris(form, g, 4, "Cari", txtCari);
+        Tema.baris(form, g, 4, "Cari", txtCari);
 
         Tema.tabel(tblPelanggan);
         tblPelanggan.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -121,16 +117,6 @@ public class FormPelanggan extends JPanel {
         add(form, BorderLayout.NORTH);
         add(tengah, BorderLayout.CENTER);
         aksi(this::muatTabel);
-    }
-
-    private static void baris(JPanel form, GridBagConstraints g, int y, String label, java.awt.Component isi) {
-        g.gridx = 0;
-        g.gridy = y;
-        g.weightx = 0;
-        form.add(Tema.label(label), g);
-        g.gridx = 1;
-        g.weightx = 1;
-        form.add(isi, g);
     }
 
     private void simpan() throws SQLException {
@@ -200,16 +186,7 @@ public class FormPelanggan extends JPanel {
     }
 
     private void aksi(Aksi a) {
-        try {
-            a.jalankan();
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
-        } catch (java.sql.SQLIntegrityConstraintViolationException ex) {
-            JOptionPane.showMessageDialog(this, "Data masih dipakai transaksi servis atau melanggar aturan database.",
-                    "Tidak dapat diproses", JOptionPane.ERROR_MESSAGE);
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Kesalahan database", JOptionPane.ERROR_MESSAGE);
-        }
+        Tema.jalankan(this, a);
     }
 
     private void info(String pesan) {

@@ -12,12 +12,14 @@ import java.awt.GridBagConstraints;
 import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
+import java.sql.SQLException;
 import java.util.Collections;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -138,6 +140,20 @@ final class Tema {
                 new EmptyBorder(atas, kiri, bawah, kanan)));
     }
 
+    /** Jalankan aksi form; kesalahan input dan database ditampilkan sebagai dialog ramah, bukan stack trace. */
+    static void jalankan(Component induk, Aksi a) {
+        try {
+            a.jalankan();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(induk, ex.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
+        } catch (java.sql.SQLIntegrityConstraintViolationException ex) {
+            JOptionPane.showMessageDialog(induk, "Data masih dipakai transaksi servis atau melanggar aturan database.",
+                    "Tidak dapat diproses", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(induk, ex.getMessage(), "Kesalahan database", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     static JScrollPane gulir(JTable t) {
         JScrollPane sp = new JScrollPane(t);
         sp.setBorder(BorderFactory.createLineBorder(GARIS));
@@ -190,6 +206,9 @@ final class Tema {
                     int c) {
                 JLabel l = (JLabel) super.getTableCellRendererComponent(tb, v, sel, false, r, c);
                 l.setBorder(new EmptyBorder(0, 10, 0, 10));
+                boolean[] kanan = (boolean[]) tb.getClientProperty("rataKanan"); // diisi form laporan
+                l.setHorizontalAlignment(kanan != null && c < kanan.length && kanan[c] ? SwingConstants.RIGHT
+                        : SwingConstants.LEFT);
                 if (!sel) {
                     l.setBackground(r % 2 == 0 ? Color.WHITE : new Color(0xF7FAFE));
                 }

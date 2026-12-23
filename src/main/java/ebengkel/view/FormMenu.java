@@ -22,7 +22,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
@@ -44,7 +43,7 @@ public class FormMenu extends JFrame {
     private final Tema.Nav navServis = new Tema.Nav("Transaksi Servis");
     private final Tema.Nav navLaporan = new Tema.Nav("Laporan");
     private final Tema.Nav navLogout = new Tema.Nav("Logout");
-    private final Tema.Nav[] semuaNav = {navDashboard, navPelanggan, navItem, navServis};
+    private final Tema.Nav[] semuaNav = {navDashboard, navPelanggan, navItem, navServis, navLaporan};
 
     private interface Hitung {
         int ambil() throws SQLException;
@@ -73,8 +72,8 @@ public class FormMenu extends JFrame {
         navServis.addActionListener(
                 e -> buka(navServis, "Transaksi Servis", "Catat servis motor, item, dan total biaya",
                         () -> new FormServis(petugas)));
-        navLaporan.addActionListener(e -> JOptionPane.showMessageDialog(this, "Laporan dikerjakan di Hari 5.",
-                "Laporan", JOptionPane.INFORMATION_MESSAGE));
+        navLaporan.addActionListener(
+                e -> buka(navLaporan, "Laporan", "Bukti servis dan rekap per periode", FormLaporan::new));
         navLogout.addActionListener(e -> {
             new FormLogin().setVisible(true);
             dispose();
@@ -187,7 +186,7 @@ public class FormMenu extends JFrame {
                 new Color(0x2DBE8D), new Color(0x1E9C72)));
         kartu.add(new Kartu("Servis", angka(() -> new ServisDao().jumlah()), "Total Transaksi",
                 new Color(0xF5A623), new Color(0xE08A00)));
-        kartu.add(new Kartu("Laporan", "Hari 5", "Segera tersedia", new Color(0x8E5BE8), new Color(0x7040C8)));
+        kartu.add(new Kartu("Laporan", "2", "Bukti servis dan rekap", new Color(0x8E5BE8), new Color(0x7040C8)));
         p.add(kartu, BorderLayout.NORTH);
 
         JPanel banner = new JPanel(new GridBagLayout()) {
