@@ -1,5 +1,6 @@
 package ebengkel.model;
 
+// [OOP: Class, Encapsulation] Akun kasir/admin, dipetakan ke tabel petugas.
 /** Petugas bengkel yang login dan mencatat servis. */
 public class Petugas {
     private int idPetugas;
@@ -7,6 +8,9 @@ public class Petugas {
     private String password;
     private String nama;
 
+    /**
+     * [OOP: Constructor Overloading] Versi kosong dan versi lengkap.
+     */
     public Petugas() {
     }
 
@@ -17,6 +21,9 @@ public class Petugas {
         setNama(nama);
     }
 
+    /**
+     * [OOP: Getter/Setter] Setter teks menolak nilai kosong.
+     */
     public int getIdPetugas() {
         return idPetugas;
     }

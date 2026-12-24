@@ -30,6 +30,7 @@ import ebengkel.dao.PelangganDao;
 import ebengkel.dao.ServisDao;
 import ebengkel.model.Petugas;
 
+// [OOP: Java GUI] Jendela utama; menyimpan object Petugas yang sedang login (association).
 /**
  * Jendela utama (sketsa 2): menu samping + area isi. Form master dan transaksi ditanam di area isi
  * dan dibuat ulang tiap dibuka, sehingga datanya selalu segar.
@@ -45,6 +46,7 @@ public class FormMenu extends JFrame {
     private final Tema.Nav navLogout = new Tema.Nav("Logout");
     private final Tema.Nav[] semuaNav = {navDashboard, navPelanggan, navItem, navServis, navLaporan};
 
+    // [OOP: Interface] Kontrak kecil untuk kartu statistik.
     private interface Hitung {
         int ambil() throws SQLException;
     }
@@ -63,6 +65,7 @@ public class FormMenu extends JFrame {
         add(sidebar(), BorderLayout.WEST);
         add(kanan, BorderLayout.CENTER);
 
+        // [OOP: Modularitas] Tiap menu memuat panel form tersendiri.
         navDashboard.addActionListener(
                 e -> buka(navDashboard, "Dashboard", "Ikhtisar data sistem", this::dashboard));
         navPelanggan.addActionListener(
@@ -150,6 +153,7 @@ public class FormMenu extends JFrame {
         return p;
     }
 
+    // [OOP: Polymorphism & Reusability] Supplier menerima panel apa pun turunan JComponent.
     /** Ganti isi halaman: judul + subjudul di atas, konten di bawahnya. */
     private void buka(Tema.Nav aktif, String judul, String sub, Supplier<? extends JComponent> konten) {
         for (Tema.Nav n : semuaNav) {
@@ -239,6 +243,7 @@ public class FormMenu extends JFrame {
         }
     }
 
+    // [OOP: Inheritance] Komponen kartu buatan sendiri, dipakai berulang di dashboard.
     /** Kartu statistik berwarna dengan sudut membulat. */
     private static final class Kartu extends JPanel {
         private final Color atas;

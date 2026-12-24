@@ -32,6 +32,7 @@ import ebengkel.model.Petugas;
 import ebengkel.model.Servis;
 import ebengkel.service.ServisService;
 
+// [OOP: Java GUI | Transaksi] Antarmuka master-detail; aturan bisnis ada di model dan service.
 /** Transaksi servis master-detail (sketsa 5). Tidak ada SQL dan tidak ada aturan stok di sini. */
 public class FormServis extends JPanel {
     private final Petugas petugas;
@@ -59,6 +60,7 @@ public class FormServis extends JPanel {
     private final JTextField txtTotal = kolomAngka(false);
     private final JTextField txtDiskon = kolomAngka(false);
     private final JTextField txtBayar = kolomAngka(true);
+    // [OOP: Interaksi antar-Object] Object nota yang sedang disusun di layar.
     private Servis servis;
 
     public FormServis(Petugas petugas) {
@@ -182,6 +184,7 @@ public class FormServis extends JPanel {
         hitungUlang();
     }
 
+    // [OOP: Transaksi] Periksa stok, tambah ke object Servis, gambar ulang tabel detail.
     private void tambahItem() throws SQLException {
         ItemServis item = (ItemServis) cmbItem.getSelectedItem();
         if (item == null) {
@@ -197,6 +200,7 @@ public class FormServis extends JPanel {
         hitungUlang();
     }
 
+    // [OOP: Transaksi] Melengkapi header dari isian lalu memanggil prosesServis().
     private void simpan() throws SQLException {
         Pelanggan p = (Pelanggan) cmbPelanggan.getSelectedItem();
         servis.setPelanggan(p); // melempar IllegalArgumentException bila belum dipilih
@@ -210,6 +214,7 @@ public class FormServis extends JPanel {
         muatData(); // muat ulang agar stok yang tampil terbaru
     }
 
+    // [OOP: Validasi Input & Exception] Galat format diubah menjadi pesan yang dipahami kasir.
     private LocalDate parseTanggal() {
         try {
             return LocalDate.parse(txtTanggal.getText().trim());
@@ -228,6 +233,7 @@ public class FormServis extends JPanel {
         hitungUlang();
     }
 
+    // [OOP: Polymorphism] Diskon berubah otomatis mengikuti jenis pelanggan terpilih.
     private void hitungUlang() {
         Pelanggan p = (Pelanggan) cmbPelanggan.getSelectedItem();
         BigDecimal total = servis.getTotal();

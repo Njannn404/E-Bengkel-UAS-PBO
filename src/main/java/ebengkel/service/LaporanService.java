@@ -13,11 +13,13 @@ import ebengkel.dao.ServisDao;
 import ebengkel.model.DetailServis;
 import ebengkel.model.Servis;
 
+// [OOP: Modularitas] Penyusunan laporan terpisah dari tampilan.
 /** Menyusun laporan L1 (bukti servis) dan L2 (rekap per periode). Form hanya menampilkan hasilnya. */
 public class LaporanService {
     private final ServisDao servisDao = new ServisDao();
     private final LaporanDao laporanDao = new LaporanDao();
 
+    // [OOP: Laporan L1 & Validasi] Filter berdasarkan nomor servis.
     /** L1: bukti servis per nomor transaksi (header + detail). */
     public Laporan buktiServis(String noServis) throws SQLException {
         if (noServis == null || noServis.trim().isEmpty()) {
@@ -30,6 +32,7 @@ public class LaporanService {
         return bukti(s);
     }
 
+    // [OOP: Pengujian] package-private agar LaporanCheck dapat mengujinya tanpa MySQL.
     /** Dipisah dari akses database agar bisa diuji tanpa MySQL. */
     Laporan bukti(Servis s) {
         List<String[]> baris = new ArrayList<>();
@@ -53,6 +56,7 @@ public class LaporanService {
                 new float[] {60, 215, 40, 90, 90}, new boolean[] {false, false, true, true, true}, baris, ringkasan);
     }
 
+    // [OOP: Laporan L2 & Validasi] Filter rentang tanggal.
     /** L2: jumlah servis dan total biaya per pelanggan pada rentang tanggal (JOIN 3 tabel + GROUP BY). */
     public Laporan rekapPeriode(LocalDate awal, LocalDate akhir) throws SQLException {
         if (awal == null || akhir == null) {
@@ -64,6 +68,7 @@ public class LaporanService {
         return rekap(awal, akhir, laporanDao.rekapPeriode(awal, akhir));
     }
 
+    // [OOP: Agregasi] Menjumlahkan lagi baris per pelanggan menjadi total periode.
     Laporan rekap(LocalDate awal, LocalDate akhir, List<Object[]> data) {
         List<String[]> baris = new ArrayList<>();
         int jumlahServis = 0;
@@ -80,6 +85,9 @@ public class LaporanService {
                 new float[] {190, 90, 90, 125}, new boolean[] {false, false, true, true}, baris, ringkasan);
     }
 
+    /**
+     * [OOP: Reusability] Format rupiah untuk semua angka laporan.
+     */
     private static String rp(BigDecimal n) {
         NumberFormat f = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"));
         f.setMaximumFractionDigits(2);

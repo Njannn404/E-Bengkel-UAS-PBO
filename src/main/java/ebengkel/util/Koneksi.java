@@ -8,13 +8,19 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+// [OOP: JDBC - Class Koneksi | Modularitas & Reusability]
+// Satu pintu koneksi untuk semua DAO, jadi alamat atau password database cukup diubah di db.properties.
+// final: class utilitas ini tidak dimaksudkan untuk diwariskan.
 /** Membuka koneksi MySQL/MariaDB dengan konfigurasi dari db.properties (tanpa hardcode). */
 public final class Koneksi {
     private static final String FILE_KONFIG = "db.properties";
 
+    // [OOP: Access Modifier] Constructor private mencegah pembuatan object; Koneksi dipakai lewat method static.
     private Koneksi() {
     }
 
+    // [OOP: Return Value] Mengembalikan object Connection untuk dipakai DAO.
+    // [OOP: Exception Handling] Galat berkas konfigurasi dibungkus SQLException agar pemanggil cukup menangani satu jenis.
     /** Satu koneksi baru per pemanggilan; penutupnya tanggung jawab pemanggil (try-with-resources). */
     public static Connection getKoneksi() throws SQLException {
         Properties p = new Properties();

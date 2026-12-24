@@ -12,6 +12,7 @@ import java.util.List;
 
 import ebengkel.util.Koneksi;
 
+// [OOP: Pengolahan Data] Query rekap dipisahkan dari DAO master.
 /** Query laporan berbentuk agregasi (hasilnya bukan satu object model). */
 public class LaporanDao {
 
@@ -20,6 +21,7 @@ public class LaporanDao {
      * @return baris {nama, jenis, jumlah servis (Integer), total biaya (BigDecimal)}, terbesar dulu.
      */
     public List<Object[]> rekapPeriode(LocalDate awal, LocalDate akhir) throws SQLException {
+        // [OOP: Join, Agregasi, Filter] JOIN tiga tabel, COUNT dan SUM per pelanggan, dibatasi BETWEEN tanggal.
         String sql = "SELECT p.nama, p.jenis, COUNT(DISTINCT s.id_servis) AS jumlah_servis, SUM(d.subtotal) AS total_biaya "
                 + "FROM servis s "
                 + "JOIN pelanggan p ON s.id_pelanggan = p.id_pelanggan "

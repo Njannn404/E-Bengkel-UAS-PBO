@@ -8,11 +8,14 @@ import ebengkel.model.DetailServis;
 import ebengkel.model.ItemServis;
 import ebengkel.model.Servis;
 
+// [OOP: Perancangan Aplikasi Berlapis] Alur: view memanggil service, service memakai DAO, DAO ke database.
 /** Aturan bisnis transaksi servis. Form hanya memanggil prosesServis(), tanpa SQL dan tanpa aturan stok. */
 public class ServisService {
+    // [OOP: Association] Service memiliki rujukan ke dua DAO untuk menjalankan tugasnya.
     private final ServisDao servisDao = new ServisDao();
     private final ItemServisDao itemDao = new ItemServisDao();
 
+    // [OOP: Transaksi & Validasi] Menolak nota kosong dan stok kurang sebelum menyentuh penyimpanan.
     /** @return nomor servis yang dibuat. */
     public String prosesServis(Servis servis) throws SQLException {
         if (servis.getDaftarDetail().isEmpty()) {
@@ -23,6 +26,7 @@ public class ServisService {
         return servis.getNoServis();
     }
 
+    // [OOP: Polymorphism] perluStok() dan kurangiStok() menentukan perlakuan jasa atau sparepart.
     /**
      * Periksa stok terkini di database untuk satu item; Jasa selalu lolos.
      * Dipanggil saat item ditambahkan (umpan balik cepat) dan lagi saat servis disimpan.

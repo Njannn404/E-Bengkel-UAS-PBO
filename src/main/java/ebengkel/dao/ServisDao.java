@@ -19,14 +19,19 @@ import ebengkel.model.Servis;
 import ebengkel.model.Sparepart;
 import ebengkel.util.Koneksi;
 
+// [OOP: Pemetaan Class-Tabel] Satu object Servis menjadi satu baris servis dan banyak baris detail_servis.
 /**
  * Penyimpanan transaksi servis (master-detail) dalam satu transaksi database:
  * header, semua detail, dan pengurangan stok berhasil bersama, atau gagal bersama (rollback).
  */
 public class ServisDao {
 
+    /**
+     * [OOP: CRUD - Create] Menyimpan transaksi master-detail.
+     */
     public void simpan(Servis s) throws SQLException {
         try (Connection c = Koneksi.getKoneksi()) {
+            // [OOP: JDBC Transaction] Autocommit dimatikan: nota dan stok harus berhasil atau batal bersama.
             c.setAutoCommit(false);
             try {
                 s.setNoServis(nomorBerikut(c, s.getTanggal()));
@@ -37,7 +42,9 @@ public class ServisDao {
                         kurangiStok(c, d);
                     }
                 }
+                // [OOP: JDBC Transaction] commit mengesahkan seluruh perubahan.
                 c.commit();
+            // [OOP: Exception Handling] rollback membatalkan semuanya, lalu galat diteruskan ke form.
             } catch (SQLException | RuntimeException e) {
                 c.rollback();
                 throw e;
@@ -61,6 +68,7 @@ public class ServisDao {
         }
     }
 
+    // [OOP: Interaksi antar-Object] id Pelanggan dan Petugas diambil dari object, disimpan sebagai foreign key.
     private static int simpanHeader(Connection c, Servis s) throws SQLException {
         String sql = "INSERT INTO servis (no_servis, tanggal, no_polisi, keluhan, status, id_pelanggan, id_petugas) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -82,6 +90,7 @@ public class ServisDao {
         }
     }
 
+    // [OOP: Composition di Database] Setiap DetailServis menunjuk id_servis induknya.
     private static void simpanDetail(Connection c, int idServis, DetailServis d) throws SQLException {
         String sql = "INSERT INTO detail_servis (id_servis, id_item, jumlah, harga_satuan, subtotal) "
                 + "VALUES (?, ?, ?, ?, ?)";
@@ -108,6 +117,7 @@ public class ServisDao {
         }
     }
 
+    // [OOP: Join | Upcasting] Hasil JOIN empat tabel dirakit ulang menjadi object Servis lengkap.
     /**
      * Memuat satu servis lengkap (header, pelanggan, detail) untuk bukti servis; null bila tidak ada.
      * Harga item diisi dari harga_satuan saat transaksi, bukan harga item sekarang.
@@ -150,6 +160,7 @@ public class ServisDao {
         }
     }
 
+    // [OOP: Agregasi] COUNT(*) untuk kartu dashboard.
     /** Jumlah transaksi servis, untuk kartu dashboard. */
     public int jumlah() throws SQLException {
         try (Connection c = Koneksi.getKoneksi();

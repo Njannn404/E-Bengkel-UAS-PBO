@@ -29,6 +29,7 @@ import ebengkel.model.ItemServis;
 import ebengkel.model.Jasa;
 import ebengkel.model.Sparepart;
 
+// [OOP: Java GUI | CRUD] Antarmuka master tabel item_servis; tidak berisi SQL.
 /** CRUD master Item Servis (sketsa 4). Tidak ada SQL di sini: semuanya lewat ItemServisDao. */
 public class FormItem extends JPanel {
     private static final int MAKS_KODE = 10; // sesuai item_servis.kode VARCHAR(10)
@@ -40,6 +41,7 @@ public class FormItem extends JPanel {
     private final JTextField txtStok = new JTextField(24);
     private final JComboBox<String> cmbJenis = new JComboBox<>(new String[] {"JASA", "SPAREPART"});
     private final JTextField txtCari = Tema.kolomHint(24, "ketik kode / nama");
+    // [OOP: Tabel GUI] Model menyimpan data; isCellEditable di-override agar sel tidak diketik langsung.
     private final DefaultTableModel model = new DefaultTableModel(
             new String[] {"Kode", "Nama", "Harga", "Stok", "Jenis"}, 0) {
         @Override
@@ -104,6 +106,7 @@ public class FormItem extends JPanel {
         btnHapus.addActionListener(e -> aksi(this::hapus));
         btnBersih.addActionListener(e -> bersihkan());
 
+        // [OOP: Pencarian] DocumentListener dan Timer menjalankan pencarian setelah pengguna berhenti mengetik.
         // Cari otomatis saat mengetik, ditunda 300 ms agar tidak query tiap huruf
         Timer tunda = new Timer(300, e -> aksi(this::muatTabel));
         tunda.setRepeats(false);
@@ -136,6 +139,7 @@ public class FormItem extends JPanel {
         aksi(this::muatTabel);
     }
 
+    // [OOP: CRUD - Create] Form menyusun object lalu menyerahkannya ke DAO.
     private void simpan() throws SQLException {
         dao.simpan(dariForm(0));
         info("Item berhasil disimpan.");
@@ -143,6 +147,7 @@ public class FormItem extends JPanel {
         muatTabel();
     }
 
+    // [OOP: CRUD - Update] Memakai id baris terpilih.
     private void ubah() throws SQLException {
         if (idTerpilih == 0) {
             throw new IllegalArgumentException("Pilih item di tabel terlebih dahulu.");
@@ -153,6 +158,7 @@ public class FormItem extends JPanel {
         muatTabel();
     }
 
+    // [OOP: CRUD - Delete] Meminta konfirmasi terlebih dahulu.
     private void hapus() throws SQLException {
         if (idTerpilih == 0) {
             throw new IllegalArgumentException("Pilih item di tabel terlebih dahulu.");
@@ -167,6 +173,7 @@ public class FormItem extends JPanel {
         muatTabel();
     }
 
+    // [OOP: CRUD - Read] Mengisi JTable dari List object.
     private void muatTabel() throws SQLException {
         List<ItemServis> data = dao.cari(txtCari.getText().trim());
         tampil.clear();
@@ -178,6 +185,7 @@ public class FormItem extends JPanel {
         }
     }
 
+    // [OOP: Upcasting & Validasi] Pilihan jenis menentukan subclass; setter menolak input salah.
     // Setter model melempar IllegalArgumentException bila input tidak sah (kode/nama kosong, harga <= 0, stok < 0)
     private ItemServis dariForm(int id) {
         String kode = txtKode.getText().trim();

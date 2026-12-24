@@ -12,6 +12,7 @@ import ebengkel.model.Member;
 import ebengkel.model.Servis;
 import ebengkel.model.Sparepart;
 
+// [OOP: Pengujian & Refactoring] Jaring pengaman: jalankan lagi setelah kode dirapikan.
 /** Self-check laporan tanpa database: jalankan dengan java -ea. Argumen 1 (opsional): folder keluaran PDF. */
 public class LaporanCheck {
     public static void main(String[] args) throws Exception {

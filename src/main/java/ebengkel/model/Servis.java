@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+// [OOP: Hubungan antar-Class | Class Diagram] Pusat diagram: composition ke DetailServis, aggregation ke
+// Pelanggan, association ke Petugas. Dipetakan ke tabel servis; lihat docs/class-diagram.drawio.
 /**
  * Header transaksi servis.
  * - Composition dengan DetailServis (dibuat dan dikelola di sini).
@@ -21,8 +23,12 @@ public class Servis {
     private String status = "SELESAI";
     private Pelanggan pelanggan;
     private Petugas petugas;
+    // [OOP: Composition 1..*] Daftar detail lahir dan hidup bersama object Servis.
     private final List<DetailServis> daftarDetail = new ArrayList<>();
 
+    /**
+     * [OOP: Constructor Overloading] Versi kosong untuk form dan DAO, versi lengkap untuk demo serta pengujian.
+     */
     public Servis() {
         this.tanggal = LocalDate.now();
     }
@@ -39,6 +45,7 @@ public class Servis {
 
     // F1: overloading method, dipakai di Main dan test
     public void tambahItem(ItemServis item, int jumlah) {
+        // [OOP: Composition & Validasi] Object detail hanya dibentuk di sini; item ganda ditolak.
         DetailServis detail = new DetailServis(item, jumlah);
         for (DetailServis d : daftarDetail) {
             if (d.getItem().getKode().equals(item.getKode())) {
@@ -48,6 +55,9 @@ public class Servis {
         daftarDetail.add(detail);
     }
 
+    /**
+     * [OOP: Overloading & Reusability] Jumlah default 1, logika didelegasikan ke versi dua parameter.
+     */
     public void tambahItem(ItemServis item) {
         tambahItem(item, 1);
     }
@@ -61,6 +71,7 @@ public class Servis {
         return total;
     }
 
+    // [OOP: Interaksi antar-Object] Servis bertanya pada Pelanggan berapa persen diskonnya (dynamic binding).
     public BigDecimal getDiskon() {
         if (pelanggan == null) {
             throw new IllegalStateException("Pelanggan belum dipilih.");
@@ -68,14 +79,19 @@ public class Servis {
         return getTotal().multiply(pelanggan.getDiskon()).setScale(2, RoundingMode.HALF_UP);
     }
 
+    // [OOP: Return Value] Total dikurangi diskon; dipakai form dan bukti servis.
     public BigDecimal getTotalBayar() {
         return getTotal().subtract(getDiskon());
     }
 
+    // [OOP: Encapsulation] Daftar dikembalikan dalam bentuk tak dapat diubah dari luar.
     public List<DetailServis> getDaftarDetail() {
         return Collections.unmodifiableList(daftarDetail);
     }
 
+    /**
+     * [OOP: Getter/Setter] Setter wajib-isi menjaga header transaksi tetap lengkap.
+     */
     public String getNoServis() {
         return noServis;
     }
@@ -132,6 +148,7 @@ public class Servis {
         return pelanggan;
     }
 
+    // [OOP: Aggregation] Pelanggan diterima dari luar dan tetap ada walau object Servis dibuang.
     public void setPelanggan(Pelanggan pelanggan) {
         if (pelanggan == null) {
             throw new IllegalArgumentException("Pelanggan wajib dipilih.");
@@ -143,6 +160,7 @@ public class Servis {
         return petugas;
     }
 
+    // [OOP: Association] Mencatat siapa yang melayani transaksi.
     public void setPetugas(Petugas petugas) {
         if (petugas == null) {
             throw new IllegalArgumentException("Petugas wajib ada.");

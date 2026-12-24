@@ -6,6 +6,8 @@ import java.util.List;
 
 import ebengkel.util.PdfSederhana;
 
+// [OOP: Reusability] Satu bentuk data untuk L1 dan L2, sehingga preview dan PDF memakai kode yang sama.
+// public final: referensi tidak bisa diganti setelah object dibuat.
 /** Isi satu laporan yang siap ditampilkan di tabel dan ditulis ke PDF. */
 public final class Laporan {
     public final String judul;
@@ -17,6 +19,9 @@ public final class Laporan {
     public final List<String[]> baris;
     public final List<String> ringkasan;
 
+    /**
+     * [OOP: Constructor & Parameter - package-private] Hanya package service yang menyusun laporan.
+     */
     Laporan(String judul, String namaBerkas, List<String> info, String[] kolom, float[] lebarKolom,
             boolean[] rataKanan, List<String[]> baris, List<String> ringkasan) {
         this.judul = judul;
@@ -29,6 +34,9 @@ public final class Laporan {
         this.ringkasan = ringkasan;
     }
 
+    /**
+     * [OOP: Cetak Laporan | Composition sementara] Membuat PdfSederhana untuk menulis isi laporan.
+     */
     public void simpanPdf(Path berkas) throws IOException {
         PdfSederhana pdf = new PdfSederhana();
         pdf.teks("E-BENGKEL - Sistem Informasi Servis Motor", 9, false);

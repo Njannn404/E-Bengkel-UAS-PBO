@@ -2,14 +2,22 @@ package ebengkel.model;
 
 import java.math.BigDecimal;
 
+// [OOP: Inheritance - Subclass, extends] Sparepart mewarisi kode, nama, dan harga dari ItemServis.
 /** Sparepart: memakai stok yang berkurang saat dipakai servis. */
 public class Sparepart extends ItemServis {
+    // [OOP: Encapsulation] Atribut tambahan khusus subclass; jasa tidak memilikinya.
     private int stok;
 
+    /**
+     * [OOP: super] super() meneruskan pembentukan object ke constructor superclass.
+     */
     public Sparepart() {
         super();
     }
 
+    /**
+     * [OOP: super & Overloading] super(...) mengisi bagian induk, lalu stok diisi lewat setter tervalidasi.
+     */
     public Sparepart(int idItem, String kode, String nama, BigDecimal harga, int stok) {
         super(idItem, kode, nama, harga);
         setStok(stok);
@@ -19,6 +27,9 @@ public class Sparepart extends ItemServis {
         this(0, kode, nama, harga, stok);
     }
 
+    /**
+     * [OOP: Getter/Setter] Stok dibaca bebas, tetapi nilai negatif ditolak saat ditulis.
+     */
     public int getStok() {
         return stok;
     }
@@ -31,6 +42,7 @@ public class Sparepart extends ItemServis {
         this.stok = stok;
     }
 
+    // [OOP: Polymorphism - Overriding] Biaya sparepart: harga dikali jumlah (parameter masuk, BigDecimal keluar).
     @Override
     public BigDecimal hitungBiaya(int jumlah) {
         pastikanJumlahValid(jumlah);
@@ -42,6 +54,7 @@ public class Sparepart extends ItemServis {
         return true;
     }
 
+    // [OOP: Overriding & Validasi] Hanya sparepart yang benar-benar berkurang, dan tidak boleh melebihi persediaan.
     @Override
     public void kurangiStok(int jumlah) {
         pastikanJumlahValid(jumlah);
@@ -52,6 +65,7 @@ public class Sparepart extends ItemServis {
         stok -= jumlah;
     }
 
+    // [OOP: Pemetaan Class-Tabel] Nilai ini disimpan ke kolom item_servis.jenis.
     @Override
     public String getJenis() {
         return "SPAREPART";

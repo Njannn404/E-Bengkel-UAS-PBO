@@ -13,9 +13,12 @@ import ebengkel.model.Pelanggan;
 import ebengkel.model.Reguler;
 import ebengkel.util.Koneksi;
 
+// [OOP: Implements, CRUD berbasis OOP, Modularitas] Lapisan akses data: object Pelanggan masuk, SQL keluar.
 /** Seluruh SQL tabel pelanggan. Kolom jenis menentukan subclass yang dibuat saat membaca. */
 public class PelangganDao implements Dao<Pelanggan> {
 
+    // [OOP: CRUD - Create | JDBC] PreparedStatement dengan parameter mencegah SQL injection.
+    // try-with-resources menutup koneksi otomatis. Kunci baru dikembalikan ke object.
     @Override
     public void simpan(Pelanggan p) throws SQLException {
         try (Connection c = Koneksi.getKoneksi()) {
@@ -33,6 +36,7 @@ public class PelangganDao implements Dao<Pelanggan> {
         }
     }
 
+    // [OOP: CRUD - Update] 0 baris terpengaruh berarti data tidak ditemukan.
     @Override
     public void ubah(Pelanggan p) throws SQLException {
         try (Connection c = Koneksi.getKoneksi()) {
@@ -48,6 +52,7 @@ public class PelangganDao implements Dao<Pelanggan> {
         }
     }
 
+    // [OOP: CRUD - Delete] Foreign key menolak penghapusan data yang sudah dipakai transaksi.
     @Override
     public void hapus(int id) throws SQLException {
         try (Connection c = Koneksi.getKoneksi();
@@ -57,16 +62,19 @@ public class PelangganDao implements Dao<Pelanggan> {
         }
     }
 
+    // [OOP: CRUD - Read] Return value berupa List object, bukan ResultSet mentah.
     @Override
     public List<Pelanggan> cariSemua() throws SQLException {
         return cari("");
     }
 
+    // [OOP: Overloading | Pencarian] Cukup kata kunci.
     // F1: overloading pencarian
     public List<Pelanggan> cari(String kata) throws SQLException {
         return cari(kata, null);
     }
 
+    // [OOP: Pencarian & Filter] LIKE untuk kata kunci, ditambah filter jenis bila diisi.
     /** jenis null berarti semua jenis. */
     public List<Pelanggan> cari(String kata, String jenis) throws SQLException {
         String sql = "SELECT id_pelanggan, nama, no_hp, jenis FROM pelanggan WHERE (nama LIKE ? OR no_hp LIKE ?)"
@@ -88,12 +96,14 @@ public class PelangganDao implements Dao<Pelanggan> {
         return hasil;
     }
 
+    // [OOP: Pemetaan Class-Tabel] Atribut object menjadi parameter kolom. Dipakai simpan dan ubah.
     private static void isi(PreparedStatement ps, Pelanggan p) throws SQLException {
         ps.setString(1, p.getNama());
         ps.setString(2, p.getNoHp());
         ps.setString(3, p.getJenis());
     }
 
+    // [OOP: Upcasting | Pemetaan Tabel-Class] Kolom jenis menentukan subclass, dikembalikan sebagai Pelanggan.
     private static Pelanggan dari(ResultSet rs) throws SQLException {
         int id = rs.getInt("id_pelanggan");
         String nama = rs.getString("nama");
@@ -101,6 +111,7 @@ public class PelangganDao implements Dao<Pelanggan> {
         return "MEMBER".equals(rs.getString("jenis")) ? new Member(id, nama, hp) : new Reguler(id, nama, hp);
     }
 
+    // [OOP: Validasi Input] Mencegah dua pelanggan memakai nomor HP yang sama.
     // Tolak duplikat di kode, bukan hanya mengandalkan error database
     private static void pastikanHpUnik(Connection c, Pelanggan p) throws SQLException {
         if (p.getNoHp() == null) {

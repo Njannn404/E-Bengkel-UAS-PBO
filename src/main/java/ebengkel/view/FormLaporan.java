@@ -26,6 +26,7 @@ import javax.swing.table.DefaultTableModel;
 import ebengkel.service.Laporan;
 import ebengkel.service.LaporanService;
 
+// [OOP: Laporan] Antarmuka filter, preview, cetak, dan ekspor PDF.
 /** Laporan L1 (bukti servis) dan L2 (rekap periode): tampil di tabel (preview), bisa dicetak dan disimpan sebagai PDF. */
 public class FormLaporan extends JPanel {
     private final LaporanService service = new LaporanService();
@@ -133,6 +134,7 @@ public class FormLaporan extends JPanel {
         }
     }
 
+    // [OOP: Preview Laporan] Object Laporan dituangkan ke JTable.
     private void tampil(Laporan l) {
         aktif = l;
         model.setDataVector(l.baris.toArray(new String[0][]), l.kolom);
@@ -146,6 +148,7 @@ public class FormLaporan extends JPanel {
         btnPdf.setEnabled(true);
     }
 
+    // [OOP: Cetak Laporan] JTable.print membuka dialog printer.
     private void cetak() {
         try {
             tabel.print(JTable.PrintMode.FIT_WIDTH, new MessageFormat(aktif.judul), new MessageFormat("Halaman {0}"));
@@ -155,6 +158,7 @@ public class FormLaporan extends JPanel {
         }
     }
 
+    // [OOP: Exception Handling] Kegagalan tulis berkas ditampilkan sebagai dialog.
     private void simpanPdf() {
         JFileChooser fc = new JFileChooser();
         fc.setSelectedFile(new File(aktif.namaBerkas));

@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+// [OOP: Encapsulation] Detail format PDF disembunyikan; pemakai cukup teks(), tabel(), dan simpan().
 /**
  * Penulis PDF minimal tanpa library: teks (Helvetica bawaan PDF), tabel, dan nomor halaman, ukuran A4.
  * shortcut: hanya karakter ASCII (lainnya jadi '?') dan teks panjang dipotong, bukan dibungkus;
@@ -32,6 +33,9 @@ public final class PdfSederhana {
     private StringBuilder isi;
     private float y;
 
+    /**
+     * [OOP: Constructor] Menyiapkan halaman pertama agar object langsung siap pakai.
+     */
     public PdfSederhana() {
         halamanBaru();
     }
@@ -124,6 +128,7 @@ public final class PdfSederhana {
                 .append(yy).append(" Td (").append(aman).append(") Tj ET\n");
     }
 
+    // [OOP: Exception Handling] IOException diteruskan ke pemanggil untuk ditampilkan pada dialog.
     public void simpan(Path berkas) throws IOException {
         int n = halaman.size();
         for (int i = 0; i < n; i++) { // nomor halaman ditulis di akhir, setelah jumlah halaman diketahui

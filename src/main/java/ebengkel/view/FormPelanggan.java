@@ -25,6 +25,7 @@ import ebengkel.model.Member;
 import ebengkel.model.Pelanggan;
 import ebengkel.model.Reguler;
 
+// [OOP: Java GUI | CRUD] Antarmuka master tabel pelanggan; tidak berisi SQL.
 /** CRUD master Pelanggan (sketsa 3). Tidak ada SQL di sini: semuanya lewat PelangganDao. */
 public class FormPelanggan extends JPanel {
     private final PelangganDao dao = new PelangganDao();
@@ -32,6 +33,7 @@ public class FormPelanggan extends JPanel {
     private final JTextField txtNoHp = new JTextField(24);
     private final JComboBox<String> cmbJenis = new JComboBox<>(new String[] {"REGULER", "MEMBER"});
     private final JTextField txtCari = Tema.kolomHint(24, "ketik nama / no. HP");
+    // [OOP: Tabel GUI] Model menyimpan data; isCellEditable di-override agar sel tidak diketik langsung.
     private final DefaultTableModel model = new DefaultTableModel(new String[] {"ID", "Nama", "No. HP", "Jenis"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
@@ -88,6 +90,7 @@ public class FormPelanggan extends JPanel {
         btnHapus.addActionListener(e -> aksi(this::hapus));
         btnBersih.addActionListener(e -> bersihkan());
 
+        // [OOP: Pencarian] DocumentListener dan Timer menjalankan pencarian setelah pengguna berhenti mengetik.
         // Cari otomatis saat mengetik, ditunda 300 ms agar tidak query tiap huruf
         Timer tunda = new Timer(300, e -> aksi(this::muatTabel));
         tunda.setRepeats(false);
@@ -119,6 +122,7 @@ public class FormPelanggan extends JPanel {
         aksi(this::muatTabel);
     }
 
+    // [OOP: CRUD - Create] Form menyusun object lalu menyerahkannya ke DAO.
     private void simpan() throws SQLException {
         dao.simpan(dariForm(0));
         info("Pelanggan berhasil disimpan.");
@@ -126,6 +130,7 @@ public class FormPelanggan extends JPanel {
         muatTabel();
     }
 
+    // [OOP: CRUD - Update] Memakai id baris terpilih.
     private void ubah() throws SQLException {
         if (idTerpilih == 0) {
             throw new IllegalArgumentException("Pilih pelanggan di tabel terlebih dahulu.");
@@ -136,6 +141,7 @@ public class FormPelanggan extends JPanel {
         muatTabel();
     }
 
+    // [OOP: CRUD - Delete] Meminta konfirmasi terlebih dahulu.
     private void hapus() throws SQLException {
         if (idTerpilih == 0) {
             throw new IllegalArgumentException("Pilih pelanggan di tabel terlebih dahulu.");
@@ -150,6 +156,7 @@ public class FormPelanggan extends JPanel {
         muatTabel();
     }
 
+    // [OOP: CRUD - Read] Mengisi JTable dari List object.
     private void muatTabel() throws SQLException {
         List<Pelanggan> data = dao.cari(txtCari.getText().trim());
         model.setRowCount(0);
@@ -159,6 +166,7 @@ public class FormPelanggan extends JPanel {
         }
     }
 
+    // [OOP: Upcasting & Validasi] Pilihan jenis menentukan subclass; setter menolak input salah.
     // Setter model melempar IllegalArgumentException bila input tidak sah (nama kosong, no. HP salah)
     private Pelanggan dariForm(int id) {
         String nama = txtNama.getText();

@@ -24,6 +24,7 @@ import javax.swing.JTextField;
 import ebengkel.dao.PetugasDao;
 import ebengkel.model.Petugas;
 
+// [OOP: Java GUI - Inheritance] Antarmuka login mewarisi JFrame.
 /** Form login (sketsa 1). Tidak berisi SQL: autentikasi didelegasikan ke PetugasDao. */
 public class FormLogin extends JFrame {
     private final PetugasDao dao = new PetugasDao();
@@ -40,6 +41,7 @@ public class FormLogin extends JFrame {
         super("E-Bengkel - Login");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
+        // [OOP: Anonymous Class & Overriding] paintComponent diganti untuk latar gradasi.
         // Sisi kiri: branding dengan latar gradasi biru
         JPanel kiri = new JPanel(new GridBagLayout()) {
             @Override
@@ -103,6 +105,7 @@ public class FormLogin extends JFrame {
         isi.add(kiri);
         isi.add(kanan);
 
+        // [OOP: Event Handling] Lambda menghubungkan tombol dengan method login().
         btnLogin.addActionListener(e -> login());
         getRootPane().setDefaultButton(btnLogin); // Enter = Login
         setContentPane(isi);
@@ -111,6 +114,7 @@ public class FormLogin extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    // [OOP: Validasi Input & Interaksi Object] Cek isian, panggil PetugasDao, buka FormMenu dengan object Petugas.
     private void login() {
         String user = txtUsername.getText().trim();
         String pass = new String(txtPassword.getPassword());

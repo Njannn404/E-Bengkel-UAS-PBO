@@ -8,9 +8,11 @@ import java.sql.SQLException;
 import ebengkel.model.Petugas;
 import ebengkel.util.Koneksi;
 
+// [OOP: Modularitas | JDBC] Autentikasi terpisah dari GUI.
 /** Query login. Password di tabel disimpan SHA-256, dibandingkan di sisi database. */
 public class PetugasDao {
 
+    // [OOP: Parameter & Return Value] Menerima kredensial, mengembalikan object Petugas atau null.
     /** @return petugas bila username dan password cocok, null bila tidak. */
     public Petugas login(String username, String password) throws SQLException {
         String sql = "SELECT id_petugas, username, password, nama FROM petugas "

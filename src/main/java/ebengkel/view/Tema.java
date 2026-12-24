@@ -31,6 +31,7 @@ import javax.swing.plaf.FontUIResource;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
+// [OOP: Reusability & Maintainability] Gaya GUI terpusat, tampilan semua form diubah dari satu class.
 /** Warna dan gaya bersama agar semua form mengikuti mockup antarmuka (biru tua, kartu putih, tombol membulat). */
 final class Tema {
     static final Color NAVY = new Color(0x0D2B5E);
@@ -41,6 +42,7 @@ final class Tema {
     static final Color LATAR = new Color(0xF3F6FB);
     private static final Color GARIS = new Color(0xD5DDE9);
 
+    // [OOP: Access Modifier] Class utilitas, tidak perlu dibuat objectnya.
     private Tema() {
     }
 
@@ -69,6 +71,7 @@ final class Tema {
         return new Tombol(teks, ABU_MUDA, NAVY);
     }
 
+    // [OOP: Inheritance] Mewarisi JButton lalu hanya mengubah cara menggambar. Nested class private.
     /** Tombol datar dengan sudut membulat dan efek tekan. */
     private static final class Tombol extends JButton {
         private final Color latar;
@@ -97,6 +100,7 @@ final class Tema {
         }
     }
 
+    // [OOP: Inheritance & Encapsulation] Tombol menu dengan status aktif yang diatur lewat setAktif().
     /** Item menu samping: biru terang saat aktif, sedikit terang saat disorot. */
     static final class Nav extends JButton {
         private boolean aktif;
@@ -140,6 +144,8 @@ final class Tema {
                 new EmptyBorder(atas, kiri, bawah, kanan)));
     }
 
+    // [OOP: Exception Handling terpusat | Debugging] Galat validasi dan database ditangkap di sini.
+    // catch paling spesifik ditulis sebelum SQLException umum.
     /** Jalankan aksi form; kesalahan input dan database ditampilkan sebagai dialog ramah, bukan stack trace. */
     static void jalankan(Component induk, Aksi a) {
         try {
@@ -217,6 +223,7 @@ final class Tema {
         });
     }
 
+    // [OOP: Anonymous Class & Overriding] Subclass JTextField sekali pakai untuk teks petunjuk.
     /** Kolom teks dengan petunjuk abu-abu saat kosong (Swing tidak punya placeholder bawaan). */
     static JTextField kolomHint(int lebar, String hint) {
         return new JTextField(lebar) {

@@ -10,6 +10,7 @@ import ebengkel.model.Reguler;
 import ebengkel.model.Servis;
 import ebengkel.model.Sparepart;
 
+// [OOP: Pengujian] Menguji total, diskon, dan penolakan data tidak sah pada model.
 /** Self-check model tanpa library tambahan. Jalankan main; gagal = exception. */
 public class ModelCheck {
     public static void main(String[] args) {
@@ -43,6 +44,7 @@ public class ModelCheck {
         }
     }
 
+    // [OOP: Debugging] Lolos hanya bila exception yang diharapkan muncul. Pesan gagal menunjuk kasusnya.
     private static void harusGagal(Runnable aksi, String nama) {
         try {
             aksi.run();

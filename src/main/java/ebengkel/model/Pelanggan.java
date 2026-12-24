@@ -2,11 +2,14 @@ package ebengkel.model;
 
 import java.math.BigDecimal;
 
+// [OOP: Inheritance - Superclass | Abstraction] Induk Reguler dan Member: identitas sama, diskon berbeda.
+// [OOP: Pemetaan Class-Tabel] Dipetakan ke tabel pelanggan dengan kolom jenis sebagai pembeda.
 /**
  * Superclass abstract untuk aktor pelanggan (F3).
  * Subclass menentukan diskon lewat overriding (F4).
  */
 public abstract class Pelanggan {
+    // [OOP: Encapsulation - private] Identitas pelanggan terlindung dari perubahan sembarangan.
     private int idPelanggan;
     private String nama;
     private String noHp;
@@ -33,6 +36,9 @@ public abstract class Pelanggan {
     /** Nilai kolom pelanggan.jenis di database. */
     public abstract String getJenis();
 
+    /**
+     * [OOP: Getter/Setter] id diisi DAO setelah INSERT menghasilkan AUTO_INCREMENT.
+     */
     public int getIdPelanggan() {
         return idPelanggan;
     }
@@ -57,6 +63,7 @@ public abstract class Pelanggan {
         return noHp;
     }
 
+    // [OOP: Validasi Input] Nomor HP opsional; bila diisi wajib 8 sampai 15 digit (tanda + diperbolehkan).
     public final void setNoHp(String noHp) {
         if (noHp == null || noHp.isBlank()) {
             this.noHp = null;
@@ -69,6 +76,9 @@ public abstract class Pelanggan {
         this.noHp = bersih;
     }
 
+    /**
+     * [OOP: Overriding] Teks yang tampil pada pilihan pelanggan di form transaksi.
+     */
     @Override
     public String toString() {
         return getJenis() + " - " + nama;

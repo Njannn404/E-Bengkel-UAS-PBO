@@ -13,9 +13,12 @@ import ebengkel.model.Jasa;
 import ebengkel.model.Sparepart;
 import ebengkel.util.Koneksi;
 
+// [OOP: Implements, CRUD berbasis OOP, Modularitas] Lapisan akses data: object ItemServis masuk, SQL keluar.
 /** Seluruh SQL tabel item_servis. Kolom jenis menentukan subclass (Jasa atau Sparepart) saat membaca. */
 public class ItemServisDao implements Dao<ItemServis> {
 
+    // [OOP: CRUD - Create | JDBC] PreparedStatement dengan parameter mencegah SQL injection.
+    // try-with-resources menutup koneksi otomatis. Kunci baru dikembalikan ke object.
     @Override
     public void simpan(ItemServis item) throws SQLException {
         try (Connection c = Koneksi.getKoneksi()) {
@@ -33,6 +36,7 @@ public class ItemServisDao implements Dao<ItemServis> {
         }
     }
 
+    // [OOP: CRUD - Update] 0 baris terpengaruh berarti data tidak ditemukan.
     @Override
     public void ubah(ItemServis item) throws SQLException {
         try (Connection c = Koneksi.getKoneksi()) {
@@ -48,6 +52,7 @@ public class ItemServisDao implements Dao<ItemServis> {
         }
     }
 
+    // [OOP: CRUD - Delete] Foreign key menolak penghapusan data yang sudah dipakai transaksi.
     @Override
     public void hapus(int id) throws SQLException {
         try (Connection c = Koneksi.getKoneksi();
@@ -57,16 +62,19 @@ public class ItemServisDao implements Dao<ItemServis> {
         }
     }
 
+    // [OOP: CRUD - Read] Return value berupa List object, bukan ResultSet mentah.
     @Override
     public List<ItemServis> cariSemua() throws SQLException {
         return cari("");
     }
 
+    // [OOP: Overloading | Pencarian] Cukup kata kunci.
     // F1: overloading pencarian
     public List<ItemServis> cari(String kata) throws SQLException {
         return cari(kata, null);
     }
 
+    // [OOP: Pencarian & Filter] LIKE untuk kata kunci, ditambah filter jenis bila diisi.
     /** jenis null berarti semua jenis. */
     public List<ItemServis> cari(String kata, String jenis) throws SQLException {
         String sql = "SELECT id_item, kode, nama, harga, stok, jenis FROM item_servis WHERE (kode LIKE ? OR nama LIKE ?)"
@@ -88,6 +96,7 @@ public class ItemServisDao implements Dao<ItemServis> {
         return hasil;
     }
 
+    // [OOP: Pemetaan Class-Tabel] Atribut object menjadi parameter kolom. Dipakai simpan dan ubah.
     private static void isi(PreparedStatement ps, ItemServis item) throws SQLException {
         ps.setString(1, item.getKode());
         ps.setString(2, item.getNama());
@@ -97,6 +106,7 @@ public class ItemServisDao implements Dao<ItemServis> {
         ps.setString(5, item.getJenis());
     }
 
+    // [OOP: Upcasting | Pemetaan Tabel-Class] Kolom jenis menentukan subclass, dikembalikan sebagai ItemServis.
     private static ItemServis dari(ResultSet rs) throws SQLException {
         int id = rs.getInt("id_item");
         String kode = rs.getString("kode");
@@ -107,6 +117,7 @@ public class ItemServisDao implements Dao<ItemServis> {
                 : new Jasa(id, kode, nama, harga);
     }
 
+    // [OOP: Validasi Input] Kode item harus unik.
     // Tolak kode duplikat di kode, bukan hanya mengandalkan error database
     private static void pastikanKodeUnik(Connection c, ItemServis item) throws SQLException {
         String sql = "SELECT 1 FROM item_servis WHERE kode = ? AND id_item <> ?";
